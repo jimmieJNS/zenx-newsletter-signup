@@ -32,6 +32,17 @@ Requires Zen Cart 2.2.0–2.2.2, PHP 8.2+. Encapsulated, no core edits.
 GPL-2.0. Subscriber table: `<prefix>jns_newsletter_signups` (an existing
 table of that name is adopted, data preserved).
 
+## Upgrade
+
+Copy the new `JnsNewsletterSignup` folder over
+`zc_plugins/JnsNewsletterSignup/`, then Plugin Manager > Upgrade when
+prompted. Schema/settings creation is idempotent: the subscriber table
+and the `ZENX_NEWSLETTER_*` configuration keys (under the
+"zenX Newsletter Signup" configuration group) are created only if
+missing, so subscribers, settings and the welcome coupon code are
+preserved. Email is sent through your store's own mail settings; no
+third-party mailing service is contacted.
+
 ## Uninstall
 
 Plugin Manager > uninstall. The Tools menu entry is removed; subscriber
@@ -39,8 +50,8 @@ data and settings are kept. Complete purge:
 
 ```sql
 DROP TABLE IF EXISTS <prefix>jns_newsletter_signups;
-DELETE FROM configuration WHERE configuration_key LIKE 'ZENX_NEWSLETTER_%';
-DELETE FROM configuration_group WHERE configuration_group_title = 'zenX Newsletter Signup';
+DELETE FROM <prefix>configuration WHERE configuration_key LIKE 'ZENX_NEWSLETTER_%';
+DELETE FROM <prefix>configuration_group WHERE configuration_group_title = 'zenX Newsletter Signup';
 ```
 
 Then delete `zc_plugins/JnsNewsletterSignup`.
