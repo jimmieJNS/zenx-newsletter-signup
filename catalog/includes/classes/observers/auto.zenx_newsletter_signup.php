@@ -3,7 +3,7 @@
  * zenX Newsletter Signup popup (vanilla CSS/JS, no template dependency).
  * The coupon code is never rendered here — email only.
  */
-class zcObserverJnsNewsletterSignup extends base
+class zcObserverZenxNewsletterSignup extends base
 {
     public function __construct()
     {
@@ -21,27 +21,27 @@ class zcObserverJnsNewsletterSignup extends base
             . " WHERE customers_id = " . $customerId . " LIMIT 1");
         if ($cust->EOF) return false;
         if ((string)$cust->fields['customers_newsletter'] === '1') return true;
-        require_once dirname(__DIR__) . '/JnsNewsletterSignupManager.php';
-        return JnsNewsletterSignupManager::isSubscriberEmail((string)$cust->fields['customers_email_address']);
+        require_once dirname(__DIR__) . '/ZenxNewsletterSignupManager.php';
+        return ZenxNewsletterSignupManager::isSubscriberEmail((string)$cust->fields['customers_email_address']);
     }
 
     public function update(&$class, $eventID, $paramsArray = []): void
     {
         if ($eventID !== 'NOTIFY_FOOTER_END') return;
-        require_once dirname(__DIR__) . '/JnsNewsletterSignupManager.php';
-        if (JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_ENABLED') !== '1') return;
-        if (JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_ENABLED') !== '1') return;
+        require_once dirname(__DIR__) . '/ZenxNewsletterSignupManager.php';
+        if (ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_ENABLED') !== '1') return;
+        if (ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_ENABLED') !== '1') return;
         $page = is_string($paramsArray) ? $paramsArray : (string)($_GET['main_page'] ?? 'index');
-        if (JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_HOMEPAGE_ONLY') === '1'
+        if (ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_HOMEPAGE_ONLY') === '1'
             && $page !== 'index') return;
         if ($this->isSubscriber()) return;
         $e = static fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
-        $delay = max(0, min(120, (int)JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_DELAY')));
-        $closeDays = max(1, min(365, (int)JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_CLOSE_DAYS')));
-        $exitIntent = JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_EXIT_INTENT') === '1' ? '1' : '0';
-        $headline = JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_HEADLINE');
-        $text = JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_TEXT');
-        $button = JnsNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_BUTTON');
+        $delay = max(0, min(120, (int)ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_DELAY')));
+        $closeDays = max(1, min(365, (int)ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_CLOSE_DAYS')));
+        $exitIntent = ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_EXIT_INTENT') === '1' ? '1' : '0';
+        $headline = ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_HEADLINE');
+        $text = ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_TEXT');
+        $button = ZenxNewsletterSignupManager::setting('ZENX_NEWSLETTER_POPUP_BUTTON');
         $token = $e($_SESSION['securityToken'] ?? '');
         echo <<<HTML
 <style>
@@ -61,7 +61,7 @@ class zcObserverJnsNewsletterSignup extends base
   <button type="button" class="zenx-newsletter-close" aria-label="Close">&times;</button>
   <h2 id="zenxNewsletterTitle">{$e($headline)}</h2>
   <p>{$e($text)}</p>
-  <form id="zenxNewsletterForm" method="post" action="ajax.php?act=jnsNewsletterSignup&amp;method=signup">
+  <form id="zenxNewsletterForm" method="post" action="ajax.php?act=zenxNewsletterSignup&amp;method=signup">
    <input type="hidden" name="securityToken" value="{$token}">
    <input type="hidden" name="source" value="homepage-popup">
    <div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
@@ -90,7 +90,7 @@ class zcObserverJnsNewsletterSignup extends base
    var data=new FormData(form);
    if(!data.get('securityToken'))data.set('securityToken','{$token}');
    if(!data.get('source'))data.set('source','footer');
-   fetch('ajax.php?act=jnsNewsletterSignup&method=signup',{method:'POST',body:data,headers:{'Accept':'application/json'}})
+   fetch('ajax.php?act=zenxNewsletterSignup&method=signup',{method:'POST',body:data,headers:{'Accept':'application/json'}})
     .then(function(r){return r.json();})
     .then(function(d){if(msg)msg.textContent=d.message;if(d.ok){cookie('subscribed',365);form.reset();setTimeout(function(){hide(false);},1800);}if(btn)btn.disabled=false;})
     .catch(function(){if(msg)msg.textContent='Something went wrong. Please try again.';if(btn)btn.disabled=false;});

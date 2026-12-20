@@ -2,22 +2,22 @@
 /** Tools > Newsletter Signup: subscribers + settings. */
 require 'includes/application_top.php';
 global $db, $messageStack;
-require_once dirname(__DIR__) . '/catalog/includes/classes/JnsNewsletterSignupManager.php';
-JnsNewsletterSignupManager::ensureSchema();
-$t = JnsNewsletterSignupManager::table();
+require_once dirname(__DIR__) . '/catalog/includes/classes/ZenxNewsletterSignupManager.php';
+ZenxNewsletterSignupManager::ensureSchema();
+$t = ZenxNewsletterSignupManager::table();
 $e = static fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $tokenField = '<input type="hidden" name="securityToken" value="' . $e($_SESSION['securityToken'] ?? '') . '">';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals((string)($_SESSION['securityToken'] ?? ''), (string)($_POST['securityToken'] ?? ''))) {
         $messageStack->add_session('Security token mismatch.', 'error');
-        zen_redirect(zen_href_link(FILENAME_JNS_NEWSLETTER_SIGNUP));
+        zen_redirect(zen_href_link(FILENAME_ZENX_NEWSLETTER_SIGNUP));
     }
-    $action = (string)($_POST['jns_nl_action'] ?? '');
+    $action = (string)($_POST['zenx_nl_action'] ?? '');
     if ($action === 'settings') {
-        foreach (array_keys(JnsNewsletterSignupManager::defaults()) as $key) {
+        foreach (array_keys(ZenxNewsletterSignupManager::defaults()) as $key) {
             if (isset($_POST[$key])) {
-                JnsNewsletterSignupManager::saveSetting($key, trim((string)$_POST[$key]));
+                ZenxNewsletterSignupManager::saveSetting($key, trim((string)$_POST[$key]));
             }
         }
         $messageStack->add_session('Newsletter settings saved. The coupon code is sent by email only and is never shown in the popup.', 'success');
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageStack->add_session('Subscriber updated.', 'success');
         }
     }
-    zen_redirect(zen_href_link(FILENAME_JNS_NEWSLETTER_SIGNUP));
+    zen_redirect(zen_href_link(FILENAME_ZENX_NEWSLETTER_SIGNUP));
 }
 
 if (($_GET['export'] ?? '') === 'csv') {
@@ -76,18 +76,16 @@ $labels = [
 <!doctype html>
 <html <?php echo HTML_PARAMS; ?>>
 <head>
-<meta charset="<?php echo CHARSET; ?>">
-<title>Newsletter Signup</title>
-<link rel="stylesheet" href="includes/stylesheet.css">
+<?php require DIR_WS_INCLUDES . 'admin_html_head.php'; ?>
 </head>
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid">
-<h1>Newsletter Signup</h1>
+<h1>zenX Newsletter Signup</h1>
 <p>Subscribers — <?php echo $e(implode(' · ', $countText) ?: 'none yet'); ?>.
-<a href="<?php echo zen_href_link(FILENAME_JNS_NEWSLETTER_SIGNUP, 'export=csv'); ?>">Export CSV</a></p>
+<a href="<?php echo zen_href_link(FILENAME_ZENX_NEWSLETTER_SIGNUP, 'export=csv'); ?>">Export CSV</a></p>
 <form method="get">
-<input type="hidden" name="cmd" value="<?php echo $e(FILENAME_JNS_NEWSLETTER_SIGNUP); ?>">
+<input type="hidden" name="cmd" value="<?php echo $e(FILENAME_ZENX_NEWSLETTER_SIGNUP); ?>">
 <input type="search" name="search" value="<?php echo $e($search); ?>" placeholder="Search email">
 <button type="submit">Search</button>
 </form>
@@ -103,7 +101,7 @@ $labels = [
 <?php foreach (['unsubscribe', 'reactivate', 'delete'] as $act) { ?>
 <form method="post" style="display:inline" onsubmit="return <?php echo $act === 'delete' ? "confirm('Delete this subscriber?')" : 'true'; ?>">
 <?php echo $tokenField; ?>
-<input type="hidden" name="jns_nl_action" value="<?php echo $act; ?>">
+<input type="hidden" name="zenx_nl_action" value="<?php echo $act; ?>">
 <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
 <button type="submit"><?php echo ucfirst($act); ?></button>
 </form>
@@ -114,12 +112,12 @@ $labels = [
 <h2>Settings</h2>
 <form method="post">
 <?php echo $tokenField; ?>
-<input type="hidden" name="jns_nl_action" value="settings">
+<input type="hidden" name="zenx_nl_action" value="settings">
 <table class="table">
 <?php foreach ($labels as $key => $label) { ?>
 <tr><td style="width:40%"><?php echo $e($label); ?></td>
 <td><input type="text" name="<?php echo $key; ?>" style="width:100%"
- value="<?php echo $e(JnsNewsletterSignupManager::setting($key)); ?>"></td></tr>
+ value="<?php echo $e(ZenxNewsletterSignupManager::setting($key)); ?>"></td></tr>
 <?php } ?>
 </table>
 <button type="submit">Save settings</button>

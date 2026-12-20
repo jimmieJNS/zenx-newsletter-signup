@@ -1,11 +1,11 @@
 <?php
 /** zenX Newsletter Signup unsubscribe page (link in welcome email). */
-require_once dirname(__DIR__, 3) . '/classes/JnsNewsletterSignupManager.php';
+require_once dirname(__DIR__, 3) . '/classes/ZenxNewsletterSignupManager.php';
 $token = preg_replace('/[^a-f0-9]/', '', (string)($_REQUEST['token'] ?? ''));
 $storeName = defined('STORE_NAME') ? STORE_NAME : 'Our Store';
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $done = JnsNewsletterSignupManager::unsubscribeByToken($token);
+    $done = ZenxNewsletterSignupManager::unsubscribeByToken($token);
     $message = $done ? 'You have been unsubscribed. Sorry to see you go.' : 'You are already unsubscribed.';
 }
 header('Content-Type: text/html; charset=utf-8');

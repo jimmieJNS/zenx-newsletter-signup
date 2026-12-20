@@ -1,6 +1,6 @@
 <?php
-/** Endpoint: ajax.php?act=jnsNewsletterSignup&method=signup (POST, securityToken) */
-class zcJnsNewsletterSignup extends base
+/** Endpoint: ajax.php?act=zenxNewsletterSignup&method=signup (POST, securityToken) */
+class zcZenxNewsletterSignup extends base
 {
     public function signup(): array
     {
@@ -12,9 +12,9 @@ class zcJnsNewsletterSignup extends base
         if ($token === '' || $sessionToken === '' || !hash_equals($sessionToken, $token)) {
             return ['ok' => false, 'message' => 'Please refresh the page and try again.'];
         }
-        require_once dirname(__DIR__) . '/JnsNewsletterSignupManager.php';
+        require_once dirname(__DIR__) . '/ZenxNewsletterSignupManager.php';
         $ip = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '');
-        return JnsNewsletterSignupManager::signup(
+        return ZenxNewsletterSignupManager::signup(
             (string)($_POST['email'] ?? ''),
             (string)($_POST['source'] ?? 'popup'),
             $ip,

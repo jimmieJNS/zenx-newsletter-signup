@@ -1,14 +1,11 @@
 # zenX Newsletter Signup — Instructions
 
-## Install
-Copy `JnsNewsletterSignup` to `zc_plugins/` (path
-`zc_plugins/JnsNewsletterSignup/v1.0.0/`), then Admin > Modules >
-Plugin Manager > install. This creates the
-`<prefix>jns_newsletter_signups` table and the `ZENX_NEWSLETTER_*`
-settings. Settings and subscribers: **Tools > Newsletter Signup**.
+Install: copy `ZenxNewsletterSignup` to `zc_plugins/`, then Admin > Modules >
+Plugin Manager > install. Settings and subscribers: **Tools > Newsletter
+Signup**.
 
 - Create your welcome coupon first (Discounts > Coupon Admin), then enter its
-  code in Tools > Newsletter Signup. The code goes out **by email only** —
+  code in Tools > zenX Newsletter Signup. The code goes out **by email only** —
   never in the popup or on screen.
 - "Code for new subscribers only" (default on): shoppers with order history,
   or an account older than their signup, receive a thank-you email with no
@@ -16,15 +13,8 @@ settings. Settings and subscribers: **Tools > Newsletter Signup**.
 - Popup: homepage only by default, delay/exit-intent/close-cookie settings in
   the same screen. Known subscribers never see it.
 - Export the list any time with the CSV link.
+- Uninstall keeps subscriber data; purge SQL is in README.md.
 
-## Upgrade
-Copy the new folder over `zc_plugins/JnsNewsletterSignup/`, then Plugin
-Manager > Upgrade when prompted. Subscribers and settings are preserved.
-Email uses your store's own mail settings; no third-party service.
+## Upgrading from v1.0.1 or earlier (plugin renamed in v1.0.2)
 
-## Uninstall / purge
-Plugin Manager > uninstall removes the Tools menu entry; subscriber data
-and settings are **kept** and reinstalling reuses them. Complete purge
-SQL (subscriber table + `ZENX_NEWSLETTER_*` configuration, with your
-`DB_PREFIX`) is in README.md; then delete
-`zc_plugins/JnsNewsletterSignup/`.
+v1.0.2 ships under the new plugin folder `ZenxNewsletterSignup` (earlier releases used a different folder name). Upload `zc_plugins/ZenxNewsletterSignup/v1.0.2/`, then install it in Admin > Modules > Plugin Manager. The installer migrates the old registration automatically: the old plugin entry and admin page are removed, admin-profile access moves to the new zenX Newsletter Signup page, and stored setting helpers are rewritten to the new names. Configuration keys, tables, settings and data are unchanged, so no setup is lost. After the new version shows as installed and enabled, delete the old plugin folder from `zc_plugins/`.

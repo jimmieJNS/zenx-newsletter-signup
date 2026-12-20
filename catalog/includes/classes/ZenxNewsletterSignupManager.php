@@ -5,11 +5,11 @@
  * EMAIL ONLY: it is never included in any on-screen/AJAX response and
  * never rendered into the popup, so it cannot be scraped from the page.
  */
-class JnsNewsletterSignupManager
+class ZenxNewsletterSignupManager
 {
     public static function table(): string
     {
-        return (defined('DB_PREFIX') ? DB_PREFIX : '') . 'jns_newsletter_signups';
+        return (defined('DB_PREFIX') ? DB_PREFIX : '') . 'zenx_newsletter_signups';
     }
 
     public static function defaults(): array
@@ -165,9 +165,9 @@ class JnsNewsletterSignupManager
         // Sync Zen Cart's own newsletter flag / clear unsubscriber record.
         $db->Execute("UPDATE " . TABLE_CUSTOMERS . " SET customers_newsletter = '1' WHERE customers_email_address = '"
             . zen_db_input($email) . "'");
-        $unsub = $db->Execute("SHOW TABLES LIKE '" . DB_PREFIX . "unsubscribers'");
+        $unsub = $db->Execute("SHOW TABLES LIKE '" . DB_PREFIX . "zenx_unsubscribers'");
         if (!$unsub->EOF) {
-            $db->Execute("DELETE FROM " . DB_PREFIX . "unsubscribers WHERE email_address = '" . zen_db_input($email) . "'");
+            $db->Execute("DELETE FROM " . DB_PREFIX . "zenx_unsubscribers WHERE email_address = '" . zen_db_input($email) . "'");
         }
         $code = trim(self::setting('ZENX_NEWSLETTER_COUPON_CODE'));
         $eligible = $code !== '' && self::eligibleForWelcomeCode($email, $signupCreatedAt);
