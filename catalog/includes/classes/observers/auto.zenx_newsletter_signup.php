@@ -99,7 +99,7 @@ class zcObserverZenxNewsletterSignup extends base
    ev.preventDefault(); submitForm(ev.target,ev.target.querySelector('.zenx-newsletter-msg'));
  });
  // Route any legacy footer newsletter form through this plugin too.
- document.querySelectorAll('form[action*="jns-newsletter-signup.php"]').forEach(function(form){
+ document.querySelectorAll('form[action*="zenx-newsletter-signup.php"]').forEach(function(form){
    form.addEventListener('submit',function(ev){
      ev.preventDefault();
      var msg=form.parentElement.querySelector('.jns-newsletter-msg,.zenx-newsletter-msg');

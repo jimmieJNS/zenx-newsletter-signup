@@ -1,4 +1,4 @@
-# zenX Newsletter Signup v1.0.2
+# zenX Newsletter Signup v1.0.3
 
 Your own newsletter signup list — no Mailchimp or other third-party service.
 
@@ -21,20 +21,20 @@ Your own newsletter signup list — no Mailchimp or other third-party service.
 ## Install
 
 1. Copy `ZenxNewsletterSignup` into `zc_plugins/` so the plugin lives at
-   `zc_plugins/ZenxNewsletterSignup/v1.0.2/`.
+   `zc_plugins/ZenxNewsletterSignup/v1.0.3/`.
 2. Admin > Modules > Plugin Manager > install **zenX Newsletter Signup**.
 3. Tools > zenX Newsletter Signup: set the welcome coupon code (create the coupon
    first under Discounts > Coupon Admin), popup wording, and notify email.
    Never put the coupon code in the popup headline or text.
 4. Test a signup on the storefront and confirm the welcome email arrives.
 
-Requires Zen Cart 2.2.0–2.2.2, PHP 8.2+. Encapsulated, no core edits.
+Requires Zen Cart 2.2.0–2.2.3, PHP 8.2+. Encapsulated, no core edits.
 GPL-2.0. Subscriber table: `<prefix>zenx_newsletter_signups` (an existing
 table of that name is adopted, data preserved).
 
 ## Upgrading from v1.0.1 or earlier (plugin renamed in v1.0.2)
 
-v1.0.2 ships under the new plugin folder `ZenxNewsletterSignup` (earlier releases used a different folder name). Upload `zc_plugins/ZenxNewsletterSignup/v1.0.2/`, then install it in Admin > Modules > Plugin Manager. The installer migrates the old registration automatically: the old plugin entry and admin page are removed, admin-profile access moves to the new zenX Newsletter Signup page, and stored setting helpers are rewritten to the new names. Configuration keys, tables, settings and data are unchanged, so no setup is lost. After the new version shows as installed and enabled, delete the old plugin folder from `zc_plugins/`.
+v1.0.2 ships under the new plugin folder `ZenxNewsletterSignup` (earlier releases used a different folder name). Upload `zc_plugins/ZenxNewsletterSignup/v1.0.3/`, then install it in Admin > Modules > Plugin Manager. The installer migrates the old registration automatically: the old plugin entry and admin page are removed, admin-profile access moves to the new zenX Newsletter Signup page, and stored setting helpers are rewritten to the new names. Configuration keys, tables, settings and data are unchanged, so no setup is lost. After the new version shows as installed and enabled, delete the old plugin folder from `zc_plugins/`.
 
 ## Uninstall
 
