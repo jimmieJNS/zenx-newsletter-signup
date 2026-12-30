@@ -22,11 +22,18 @@ class ZenxNewsletterSignupManager
             'ZENX_NEWSLETTER_POPUP_DELAY' => '8',
             'ZENX_NEWSLETTER_POPUP_EXIT_INTENT' => '1',
             'ZENX_NEWSLETTER_POPUP_CLOSE_DAYS' => '30',
-            'ZENX_NEWSLETTER_POPUP_HEADLINE' => 'Join our list and get 5% off',
-            'ZENX_NEWSLETTER_POPUP_TEXT' => 'Get specials and new products by email. New subscribers get a 5% off code sent to their inbox.',
-            'ZENX_NEWSLETTER_POPUP_BUTTON' => 'Get My 5% Off',
+            // General defaults: no offer is promised until the shop
+            // sets its own headline/text/discount wording in Settings.
+            'ZENX_NEWSLETTER_POPUP_HEADLINE' => 'Join our mailing list',
+            'ZENX_NEWSLETTER_POPUP_TEXT' => 'Get specials and new products by email.',
+            'ZENX_NEWSLETTER_POPUP_BUTTON' => 'Sign Up',
             'ZENX_NEWSLETTER_COUPON_CODE' => '',
-            'ZENX_NEWSLETTER_DISCOUNT_TEXT' => '5% off',
+            'ZENX_NEWSLETTER_DISCOUNT_TEXT' => '',
+            'ZENX_NEWSLETTER_WELCOME_SUBJECT' => '',
+            'ZENX_NEWSLETTER_WELCOME_SUBJECT_CODE' => '',
+            'ZENX_NEWSLETTER_WELCOME_BODY' => '',
+            'ZENX_NEWSLETTER_WELCOME_BODY_CODE' => '',
+            'ZENX_NEWSLETTER_MAX_PER_HOUR' => '10',
             'ZENX_NEWSLETTER_NEW_ONLY' => '1',
             'ZENX_NEWSLETTER_NOTIFY_EMAIL' => '',
         ];
@@ -37,6 +44,15 @@ class ZenxNewsletterSignupManager
         $defaults = self::defaults();
         if (defined($key)) return (string)constant($key);
         return $defaults[$key] ?? '';
+    }
+
+    /** Editable wording; blank setting = general default.
+     *  Placeholders: {discount} {code} {store_name} {store_url} {unsubscribe_url}. */
+    public static function wording(string $key, string $default, array $vars = []): string
+    {
+        $v = trim(self::setting($key));
+        if ($v === '') $v = $default;
+        return $vars ? strtr($v, $vars) : $v;
     }
 
     public static function ensureSchema(): void
@@ -138,7 +154,8 @@ class ZenxNewsletterSignupManager
         $t = self::table();
         $recent = $db->Execute("SELECT COUNT(*) AS c FROM $t WHERE ip_address = '" . zen_db_input($ip)
             . "' AND ip_address <> '' AND created_at > (NOW() - INTERVAL 1 HOUR)");
-        if ((int)$recent->fields['c'] >= 10) {
+        $maxPerHour = max(1, (int)self::setting('ZENX_NEWSLETTER_MAX_PER_HOUR'));
+        if ((int)$recent->fields['c'] >= $maxPerHour) {
             return ['ok' => false, 'message' => 'Too many signups from this connection. Please try again later.'];
         }
         $row = $db->Execute("SELECT id, status, unsubscribe_token, welcome_sent_at, created_at FROM $t WHERE email = '"
@@ -176,13 +193,17 @@ class ZenxNewsletterSignupManager
         $fromEmail = defined('EMAIL_FROM') ? EMAIL_FROM : (defined('STORE_OWNER_EMAIL_ADDRESS') ? STORE_OWNER_EMAIL_ADDRESS : '');
         $base = (defined('HTTPS_SERVER') ? HTTPS_SERVER : HTTP_SERVER) . DIR_WS_CATALOG;
         $unsubscribeUrl = $base . 'index.php?main_page=newsletter_unsubscribe&token=' . $token;
-        $body = "Thanks for signing up!\n\n";
+        $welcomeVars = ['{discount}' => $discount, '{code}' => $code, '{store_name}' => $storeName,
+                        '{store_url}' => $base, '{unsubscribe_url}' => $unsubscribeUrl];
         if ($eligible) {
-            $body .= 'Your ' . $discount . ' code is: ' . $code . "\n\nUse it at checkout at " . $base . "\n\n";
+            $body = self::wording('ZENX_NEWSLETTER_WELCOME_BODY_CODE',
+                "Thanks for signing up!\n\nYour {discount} code is: {code}\n\nUse it at checkout at {store_url}\n\n{store_name}\n{store_url}\n\nDon't want these emails? Unsubscribe: {unsubscribe_url}\n",
+                $welcomeVars);
         } else {
-            $body .= "You're on the list for specials and new products.\n\n";
+            $body = self::wording('ZENX_NEWSLETTER_WELCOME_BODY',
+                "Thanks for signing up!\n\nYou're on the list for specials and new products.\n\n{store_name}\n{store_url}\n\nDon't want these emails? Unsubscribe: {unsubscribe_url}\n",
+                $welcomeVars);
         }
-        $body .= $storeName . "\n" . $base . "\n\nDon't want these emails? Unsubscribe: " . $unsubscribeUrl . "\n";
         $welcomeSent = false;
         if (defined('SEND_EMAILS') && SEND_EMAILS === 'true' && function_exists('zen_mail')) {
             $paras = ['Thanks for signing up!'];
@@ -196,7 +217,10 @@ class ZenxNewsletterSignupManager
             $welcomeHtml = ['EMAIL_MESSAGE_HTML' => self::brandedEmailHtml(
                 'Welcome' . ($eligible ? ' — your ' . $discount . ' code' : ''),
                 $paras, [], ['Shop now' => $base])];
-            $welcomeSent = (bool)zen_mail('', $email, 'Thanks for signing up' . ($eligible ? ' - your ' . $discount . ' code' : ''),
+            $welcomeSubject = $eligible
+                ? self::wording('ZENX_NEWSLETTER_WELCOME_SUBJECT_CODE', 'Thanks for signing up - your {discount} code', $welcomeVars)
+                : self::wording('ZENX_NEWSLETTER_WELCOME_SUBJECT', 'Thanks for signing up', $welcomeVars);
+            $welcomeSent = (bool)zen_mail('', $email, $welcomeSubject,
                 $body, $storeName, $fromEmail, $welcomeHtml, 'newsletter_welcome');
         }
         $notify = trim(self::setting('ZENX_NEWSLETTER_NOTIFY_EMAIL'));

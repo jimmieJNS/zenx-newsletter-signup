@@ -75,7 +75,12 @@ $sections = [
     ]],
     'welcome' => ['title' => 'Welcome coupon (email only)', 'rows' => [
         'ZENX_NEWSLETTER_COUPON_CODE' => ['Welcome coupon code (email only, blank = none)', 'Create the coupon first under Discounts > Coupon Admin. The code goes out by email only — never in the popup or on screen. Blank sends no code.'],
-        'ZENX_NEWSLETTER_DISCOUNT_TEXT' => ['Discount text (e.g. 5% off)', 'How the offer is described to the shopper.'],
+        'ZENX_NEWSLETTER_DISCOUNT_TEXT' => ['Discount text (e.g. 5% off)', 'How the offer is described to the shopper. Default: blank (no offer promised).'],
+        'ZENX_NEWSLETTER_WELCOME_SUBJECT' => ['Welcome email subject', 'Default: Thanks for signing up. Blank uses the default.'],
+        'ZENX_NEWSLETTER_WELCOME_SUBJECT_CODE' => ['Welcome subject with code', 'Default: Thanks for signing up - your {discount} code. Blank uses the default.'],
+        'ZENX_NEWSLETTER_WELCOME_BODY' => ['Welcome email body', 'Default general welcome text. Placeholders: {discount} {code} {store_name} {store_url} {unsubscribe_url}. Blank uses the default.'],
+        'ZENX_NEWSLETTER_WELCOME_BODY_CODE' => ['Welcome body with code', 'Default welcome text including the code. Same placeholders. Blank uses the default.'],
+        'ZENX_NEWSLETTER_MAX_PER_HOUR' => ['Max signups per connection per hour', 'Default: 10. Spam guard per IP address.'],
         'ZENX_NEWSLETTER_NEW_ONLY' => ['Code for new subscribers only (1/0)', 'With 1, shoppers with order history, or an account older than their signup, receive a thank-you email with no code.'],
     ]],
     'notify' => ['title' => 'Owner notification', 'rows' => [

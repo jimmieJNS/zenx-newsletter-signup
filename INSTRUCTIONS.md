@@ -32,3 +32,7 @@ Zen Cart 2.0.0-2.2.3 compatibility: manifest widened; installer already used dir
 ## v1.0.6 (2026-12-30)
 
 Branded welcome email (coupon code panel wording unchanged, shop button, unsubscribe link) and branded store notification; plain-text part unchanged. No settings or data changes.
+
+## v1.0.7 (2026-12-30)
+
+Hardcoded-settings audit: package popup/discount defaults are now general (no offer promised until the shop sets its own wording); welcome subject/body (with and without code) and max signups per connection per hour are settings with defaults shown. Existing shop settings/behavior unchanged.
