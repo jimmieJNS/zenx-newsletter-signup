@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 /** Tools > Newsletter Signup: subscribers + settings. */
 require 'includes/application_top.php';
 global $db, $messageStack;

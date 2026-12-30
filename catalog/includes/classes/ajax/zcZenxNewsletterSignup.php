@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /** Endpoint: ajax.php?act=zenxNewsletterSignup&method=signup (POST, securityToken) */
 class zcZenxNewsletterSignup extends base
 {
